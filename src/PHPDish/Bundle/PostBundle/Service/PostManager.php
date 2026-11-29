@@ -43,18 +43,25 @@ class PostManager implements PostManagerInterface, ServiceManagerInterface
      */
     protected $markdownParser;
 
+    /**
+     * @var \HTMLPurifier
+     */
+    protected $htmlPurifier;
+
     protected $postEntity;
 
     public function __construct(
         $postEntity,
         EntityManagerInterface $entityManager,
         EventDispatcherInterface $eventDispatcher,
-        MarkdownParserInterface $markdownParser
+        MarkdownParserInterface $markdownParser,
+        \HTMLPurifier $htmlPurifier
     ) {
         $this->postEntity = $postEntity;
         $this->eventDispatcher = $eventDispatcher;
         $this->entityManager = $entityManager;
         $this->markdownParser = $markdownParser;
+        $this->htmlPurifier = $htmlPurifier;
     }
 
     /**
@@ -78,7 +85,7 @@ class PostManager implements PostManagerInterface, ServiceManagerInterface
         }
         //Transform markdown format body
         if ($post->getOriginalBody()) {
-            $post->setBody($this->markdownParser->transformMarkdown($post->getOriginalBody()));
+            $post->setBody($this->htmlPurifier->purify($this->markdownParser->transformMarkdown($post->getOriginalBody())));
         }
         $event = new PostPersistEvent($post);
         $this->eventDispatcher->dispatch(Events::POST_PRE_PERSIST, $event);
