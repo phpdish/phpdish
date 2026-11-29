@@ -12,6 +12,7 @@ services:
             - '@doctrine.orm.entity_manager'
             - '@event_dispatcher'
             - '@markdown.parser'
+            - '@exercise_html_purifier.default'
 
     phpdish_post.manager.category:
         class: PHPDish\Bundle\PostBundle\Service\CategoryManager
